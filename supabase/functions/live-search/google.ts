@@ -49,19 +49,21 @@ const isGoogle = (u: string) => /(^|\.)google\./.test(hostOf(u));
 /** every query word appears in the title — used to pick the product worth a full store comparison */
 export const covers = (terms: string[], title: string): boolean => { const t = String(title || "").toLowerCase(); return terms.every((w) => t.includes(w)); };
 
-/** Listing-level offers from a Shopping search (one store per product card). */
+/** Listing-level offers from a Shopping search (one store per product card).
+    Only offers with the store's own address: the visitor goes from our page straight to the store, never to Google. */
 export function parseShopping(json: any, cc: string, match: (link: string, name: string) => Store | null): Item[] {
   const rows = [...(json?.shopping_results || []), ...(json?.inline_shopping_results || [])];
   const out: Item[] = [];
   for (const r of rows) {
     const link = String(r.link || "");
+    if (!/^https:\/\//.test(link) || isGoogle(link)) continue;
     const s = match(link, r.source || "");
     const price = num(r.extracted_price);
     if (!s || !price) continue;
     out.push({
       store: s.name, store_slug: s.slug, country: COUNTRY[cc] || cc.toUpperCase(), currency: CURRENCY[cc] || "EUR",
       title: String(r.title || "").slice(0, 200), brand: null, price, original_price: num(r.extracted_old_price),
-      url: link && !isGoogle(link) ? link : String(r.product_link || link), image: r.thumbnail || null, in_stock: true, via: "google"
+      url: link, image: r.thumbnail || null, in_stock: true, via: "google"
     });
   }
   return out.filter((x) => /^https:\/\//.test(x.url));
@@ -77,7 +79,7 @@ export function parseStores(json: any, cc: string, match: (link: string, name: s
     const link = String(st.link || "");
     const s = match(link, st.name || "");
     const price = num(st.extracted_price);
-    if (!s || !price || !/^https:\/\//.test(link)) continue;
+    if (!s || !price || !/^https:\/\//.test(link) || isGoogle(link)) continue;
     out.push({
       store: s.name, store_slug: s.slug, country: COUNTRY[cc] || cc.toUpperCase(), currency: CURRENCY[cc] || "EUR",
       title, brand: p.brand || null, price, original_price: num(st.extracted_original_price), url: link, image, in_stock: true, via: "google"

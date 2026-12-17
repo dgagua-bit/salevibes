@@ -153,3 +153,6 @@
 - **Switch:** the source is on only when the Edge Function secret `SERPAPI_KEY` exists. Answers are cached 24 h; a repeated query costs nothing.
 - **Cost:** at most 2 × markets SerpApi searches per new query. Free plan: 250 searches/month.
 - **Tests:** `tests/google.test.mjs` covers store matching with the real store list, parsing, and a failed market not stopping the others.
+- **Results stay on SaleVibes, in the site's design.** Google only supplies the data.
+  - An offer is shown only with the store's own address, so the visitor goes from our page straight to the store, never to a Google page.
+  - The search page no longer has "Google Shopping ↗" or "search this store on Google" buttons. When the Google source is on, every store is already searched. When it is off, the stores we cannot reach link to their own sites.

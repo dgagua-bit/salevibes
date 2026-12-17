@@ -3,7 +3,7 @@
  * The matching and pricing live in ../search-engine.js (shared with the home page and tools.html).
  */
 import { mountChrome, $, emptyState, dealCard, bindCardActions } from "../ui.js";
-import { esc, flag, countryName, hostOf, catLabel } from "../format.js";
+import { esc, flag, countryName, catLabel, safeUrl } from "../format.js";
 import { getStores, getDeals } from "../api.js";
 import { CATEGORIES } from "../config.js";
 import { SYN, norm, queryTerms, findProducts, groupItems, sortItems, pickBest, storeCount, bestCardHTML, rowHTML, listHeadHTML, brandOf, modelsOf, modelChipsHTML, closestHTML, liveNote, SEARCH_CSS } from "../search-engine.js";
@@ -43,7 +43,7 @@ const sortNote = () => S.sort === "landed" ? "საქართველოშ�
 function render() {
   const out = $("#s-out"), list = sorted(S.items);
   $("#s-count").textContent = [S.items.length ? `${S.items.length} პროდუქტი · ${storeCount(S.items)} მაღაზია` : "", S.deals.length ? `${S.deals.length} აქცია` : ""].filter(Boolean).join(" · ");
-  $("#s-elsewhere").hidden = false;
+  $("#s-elsewhere").hidden = !$("#s-elsewhere").innerHTML.trim();
   if (!list.length) {
     const close = S.items.length ? "" : closestHTML(S.close, S.q, 12);
     out.innerHTML = catBlock() + close
@@ -74,15 +74,17 @@ function render() {
     + dealsBlock(false);
 }
 
+/* Stores on our list that this search could not reach. When the Google Shopping source is on, every store is searched
+   and there is nothing to list. Links go straight to the store's own site — never to a Google page. */
 function elsewhere(stores) {
-  const q = S.q, terms = queryTerms(q);
+  if (S.live?.google?.on) { $("#s-elsewhere").innerHTML = ""; return; }
+  const terms = queryTerms(S.q);
   const big = (stores || []).filter(s => s.platform !== "shopify");
   const brandHit = big.filter(s => (s.brands || []).some(b => terms.some(t => t.length > 2 && norm(b).includes(t))));
   const pick = [...brandHit, ...big.filter(s => !brandHit.includes(s) && /fashion|shoes|beauty|luxury/.test(s.category || ""))].slice(0, 10);
-  $("#s-elsewhere").innerHTML = `<h2 class="srch-h">სხვა მაღაზიებშიც შეამოწმე</h2>
-    <p class="fine">ამ მაღაზიების საიტები ავტომატურ ძიებას არ გვაძლევს, ამიტომ მათ ფასებს აქ ვერ ვაჩვენებთ. დააჭირე — Google-ში ამ მაღაზიის საიტზე მოიძებნება.</p>
-    <div class="chips">${pick.map(s => `<a class="chip" href="https://www.google.com/search?q=${encodeURIComponent(q + " site:" + hostOf(s.base_url))}" target="_blank" rel="noopener noreferrer">${flag(s.country)} ${esc(s.name)} ↗</a>`).join("")}
-    <a class="chip" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">Google Shopping ↗</a></div>`;
+  $("#s-elsewhere").innerHTML = pick.length ? `<h2 class="srch-h">ეს მაღაზიებიც ნახე</h2>
+    <p class="fine">ამ მაღაზიებში ჩვენი ძიება ჯერ ვერ შედის — შეგიძლია პირდაპირ მათ საიტზე შეამოწმო.</p>
+    <div class="chips">${pick.map(s => `<a class="chip" href="${esc(safeUrl(s.base_url))}" target="_blank" rel="noopener noreferrer">${flag(s.country)} ${esc(s.name)} ↗</a>`).join("")}</div>` : "";
 }
 
 async function run() {

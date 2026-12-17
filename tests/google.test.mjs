@@ -60,9 +60,10 @@ const STORES_DE = {
   }
 };
 
-test("Shopping results: only our stores, real prices, the market's currency", () => {
+test("Shopping results: only our stores, real prices, the market's currency — and never a Google link", () => {
   const items = parseShopping(SHOPPING_DE, "de", match);
-  assert.deepEqual(items.map((x) => x.store_slug), ["kiko-it", "douglas-de"]);
+  assert.deepEqual(items.map((x) => x.store_slug), ["kiko-it"], "Douglas has only a Google link here, so it is left out");
+  assert.ok(items.every((x) => !/google\./.test(new URL(x.url).hostname)));
   assert.equal(items[0].currency, "EUR"); assert.equal(items[0].country, "DE"); assert.equal(items[0].original_price, 12.99);
   assert.ok(items.every((x) => x.via === "google" && x.price > 0));
 });
@@ -95,7 +96,8 @@ test("the whole Google step: one search per market, the store list for the best 
   assert.equal(r.calls, 4, "3 searches + 1 store list (only where the best match was found)");
   assert.equal(r.errors.length, 2);
   // listing KIKO 9.99 and store-list KIKO 9.99 with the same link are one offer
-  assert.deepEqual(r.items.map((x) => x.store_slug).sort(), ["douglas-de", "flaconi-de", "kiko-it", "notino-eu"]);
+  assert.deepEqual(r.items.map((x) => x.store_slug).sort(), ["flaconi-de", "kiko-it", "notino-eu"]);
+  assert.ok(r.items.every((x) => !/google\./.test(new URL(x.url).hostname)), "every link goes straight to a store");
 });
 
 test("covers: every query word must be in the title to deserve a full store comparison", () => {
