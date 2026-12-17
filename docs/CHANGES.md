@@ -141,3 +141,15 @@
 - **No exact match:** the closest results (≥ 2/3 of the words) are shown instead of an empty page, on the search page, in the home-page finder and in the tools box.
 - The sales page links a typed query to the product search.
 - `tests/search.test.mjs`: the rules above, checked offline on the real cases. `npm test` runs both unit suites.
+
+## All of the site's stores in search: Google Shopping source (SerpApi)
+- **Why:** only 13 of the 99 stores let us query their own search. KIKO, Zalando, Notino, Douglas, Zara, Sephora, Farfetch, Amazon and the rest block automated access, so a product like "KIKO 3D Hydra Lipgloss" could not be found at all.
+- **How:** `live-search` runs a second source, `supabase/functions/live-search/google.ts`, in parallel with the stores' own search:
+  1. one Google Shopping search per market (default US, UK, DE, IT; set with the `SEARCH_COUNTRIES` secret);
+  2. for the product that best matches the query, Google's list of every store that sells it;
+  3. only offers from stores on our site are kept, matched by web address (also another country's domain of the same shop: notino.de → Notino), then by shop name.
+- Prices are in the market's currency; landed cost in GEL is computed as for all results.
+- The same product from several stores carries one title, so it compares side by side.
+- **Switch:** the source is on only when the Edge Function secret `SERPAPI_KEY` exists. Answers are cached 24 h; a repeated query costs nothing.
+- **Cost:** at most 2 × markets SerpApi searches per new query. Free plan: 250 searches/month.
+- **Tests:** `tests/google.test.mjs` covers store matching with the real store list, parsing, and a failed market not stopping the others.

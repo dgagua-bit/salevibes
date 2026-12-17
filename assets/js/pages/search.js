@@ -98,7 +98,7 @@ async function run() {
   S.deals = matchDeals(allDeals, r.terms); S.cats = matchCats();
   const synWords = new Set(Object.values(SYN));
   S.browse = S.cats.length > 0 && r.terms.every(t => synWords.has(t) || S.cats.some(c => norm(c.label).includes(t)));
-  $("#s-src").textContent = (S.live ? `ძიება ${S.live.stores_answered} მაღაზიის საიტზე ახლავე + ჩვენი კატალოგი. ფასები: ${new Date(S.live.at).toLocaleTimeString("ka-GE", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}.` : "") + liveNote(S.live);
+  $("#s-src").textContent = (S.live ? `ძიება ${S.live.stores_answered} მაღაზიის საიტზე ახლავე${S.live.google?.on ? " + Google Shopping-ით ჩვენი სიის სხვა მაღაზიებში" : ""} + ჩვენი კატალოგი. ფასები: ${new Date(S.live.at).toLocaleTimeString("ka-GE", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}.` : "") + liveNote(S.live);
   elsewhere(stores.status === "fulfilled" ? stores.value : []);
   render();
 }

@@ -296,7 +296,8 @@ export function closestHTML(close, q, limit = 8) {
 }
 /** A warning when some stores did not answer (rate limits, outages), so an incomplete result is not taken as complete. */
 export const liveNote = live => !live ? " მაღაზიების პირდაპირი ძიება ახლა მიუწვდომელია — ნაჩვენებია მხოლოდ ჩვენი კატალოგი, სცადე წუთში."
-  : live.partial ? ` ${live.stores_searched - live.stores_answered} მაღაზიამ ახლა არ გვიპასუხა — შედეგი შეიძლება არასრული იყოს, სცადე წუთში.` : "";
+  : live.partial ? ` ${live.stores_searched - live.stores_answered} მაღაზიამ ახლა არ გვიპასუხა — შედეგი შეიძლება არასრული იყოს, სცადე წუთში.`
+  : live.google?.on && live.google.failed_markets ? ` Google Shopping-მა ${live.google.failed_markets} ბაზარზე ახლა არ გვიპასუხა — შედეგი შეიძლება არასრული იყოს.` : "";
 export const listHeadHTML = () => `<div class="srch-head" aria-hidden="true"><span></span><span></span><span>პროდუქტი</span><span>მაღაზიაში</span><span>საქართველოში</span><span></span></div>`;
 export function rowHTML(it, i) {
   return `<li class="srch-row${it.in_stock ? "" : " is-out"}">
